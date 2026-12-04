@@ -16,16 +16,11 @@ updates:
       actions:
         patterns: ["*"]
 
-  # Les bornes déclarées dans pyproject.toml (dépendances et outils de dev)
+  # Une seule entrée pip : depuis la racine, Dependabot voit à la fois les
+  # bornes de pyproject.toml et les lockfiles à hashes de requirements/. Une
+  # seconde entrée sur "/requirements" ouvrait chaque mise à jour en double.
   - package-ecosystem: pip
     directory: "/"
-    schedule:
-      interval: weekly
-      day: monday
-
-  # Le lockfile à hashes de l'installation hors ligne
-  - package-ecosystem: pip
-    directory: "/requirements"
     schedule:
       interval: weekly
       day: monday
