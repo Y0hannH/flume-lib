@@ -304,7 +304,17 @@ charset-normalizer==3.5.3 \
     --hash=sha256:fcb17f1d40c38912a2cdb56ea47aadac3527cd0b06fe24f3a0c4896febbea063 \
     --hash=sha256:fd0341b9dea133d187d7c5a2cd7e21ae6449a7b68ea8c2454f9cf77def11ec1b
     # via requests
-deltalake==1.7.0 \
+deltalake==1.6.6 ; python_full_version < '3.11' \
+    --hash=sha256:018e7b1d6a1098e365480cda810651b5570e38fad2236ea5f4a3e152457d8cc2 \
+    --hash=sha256:25edf9373e6dd21f5db4792b1176a7b3e1780d2072e52e8d1433ba8f5e356c30 \
+    --hash=sha256:802db1ae734295c7b947bddd228b9e6b5df702846b085be91ad593840f72e36c \
+    --hash=sha256:91864d97adb429fa8b8748b4f68d69adab3d0417ffa9f100bdb85805890c997f \
+    --hash=sha256:9a4d95a2c2ca70ef8b4f21e599850e2c21374bbde0fab3414388e5ef7d3f69e0 \
+    --hash=sha256:9b9883cc1236a44f62ed360abd1f39e564d892848b8a1aa5483871d12d23f74e \
+    --hash=sha256:9e97c964ac768e104a58f147c3b41f281e9ed010825e02a3846d4a9c571a5d8a \
+    --hash=sha256:e2829c996dcf32bd6135e2eafe5b807f47ad40e84711c1453ee7b63f4548c034
+    # via flume-lib (pyproject.toml)
+deltalake==1.7.0 ; python_full_version >= '3.11' \
     --hash=sha256:369bfd2eb0e0d55ea744964cb3c14a61c68eb8bad5455c570794e00d49512247 \
     --hash=sha256:40837f085f51fe328d64ea547c5691883d5d97bc5088bcbfb5b50587f3b053cb \
     --hash=sha256:459ddd4e9e333eaa8dce9e277ad6d19d0686343e6956d4d28c0d95eb9b13cba7 \
