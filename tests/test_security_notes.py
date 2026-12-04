@@ -110,7 +110,11 @@ class TestWorkflowsMatchTheNotes:
     def test_dependabot_watches_what_the_notes_say(self):
         dependabot = (ROOT / ".github" / "dependabot.yml").read_text(encoding="utf-8")
         assert 'package-ecosystem: github-actions' in dependabot
-        assert 'directory: "/requirements"' in dependabot
+        # L'entrée pip à la racine couvre aussi requirements/runtime.txt et
+        # build.txt : c'est elle qui ouvre les PR du lockfile.
+        assert re.search(
+            r'package-ecosystem: pip\s*\n\s*directory: "/"\s*\n', dependabot
+        )
 
 
 class TestLockfilesAreHashed:
