@@ -890,8 +890,7 @@ Every key the validator accepts, its block, whether it is required, and its defa
 
 | Key | Required | Default | Note |
 |---|---|---|---|
-| `token` | one of | — |  |
-| `token_env_var` | one of | — |  |
+| `token` | yes | — |  |
 | `header_name` | — | `"Authorization"` |  |
 | `value_prefix` | — | `"Bearer "` | raw concatenation, trailing space included; `""` sends the bare token |
 
@@ -899,18 +898,15 @@ Every key the validator accepts, its block, whether it is required, and its defa
 
 | Key | Required | Default | Note |
 |---|---|---|---|
-| `key` | one of | — |  |
-| `key_env_var` | one of | — |  |
+| `key` | yes | — |  |
 | `header_name` | — | `"X-API-Key"` |  |
 
 #### `auth` — `"type": "basic"`
 
 | Key | Required | Default | Note |
 |---|---|---|---|
-| `username` | one of | — |  |
-| `password` | one of | — |  |
-| `username_env_var` | one of | — |  |
-| `password_env_var` | one of | — |  |
+| `username` | yes | — |  |
+| `password` | yes | — |  |
 
 #### `auth` — `"type": "oauth2_client_credentials"`
 
@@ -918,10 +914,8 @@ Every key the validator accepts, its block, whether it is required, and its defa
 |---|---|---|---|
 | `token_url` | one of | — |  |
 | `tenant_id` | one of | — | Entra ID shortcut; builds the token URL instead of `token_url` |
-| `client_id` | one of | — |  |
-| `client_secret` | one of | — |  |
-| `client_id_env_var` | one of | — |  |
-| `client_secret_env_var` | one of | — |  |
+| `client_id` | yes | — |  |
+| `client_secret` | yes | — |  |
 | `scope` | — | — |  |
 | `client_auth` | — | `"body"` |  |
 | `urlencode_credentials` | — | — | form-urlencodes id and secret in the Basic header (RFC 6749 §2.3.1); needs `"client_auth": "basic"` |
@@ -946,14 +940,10 @@ Every key the validator accepts, its block, whether it is required, and its defa
 
 | Key | Required | Default | Note |
 |---|---|---|---|
-| `consumer_key` | one of | — |  |
-| `consumer_secret` | one of | — |  |
+| `consumer_key` | yes | — |  |
+| `consumer_secret` | yes | — |  |
 | `token` | — | — | goes with `token_secret`; omitting both gives the two-legged flavor |
 | `token_secret` | — | — | goes with `token` |
-| `consumer_key_env_var` | one of | — |  |
-| `consumer_secret_env_var` | one of | — |  |
-| `token_env_var` | — | — |  |
-| `token_secret_env_var` | — | — |  |
 | `realm` | — | — | sent in the header, outside the signature |
 | `signature_method` | — | `"HMAC-SHA256"` | one of `HMAC-SHA1` / `HMAC-SHA256` |
 

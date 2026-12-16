@@ -21,7 +21,7 @@ def build_auth_headers(auth_config):
 class TestBearerToken:
     def test_builds_header(self, monkeypatch):
         monkeypatch.setenv("MY_TOKEN", "secret123")
-        headers = build_auth_headers({"type": "bearer_token", "token_env_var": "MY_TOKEN"})
+        headers = build_auth_headers({"type": "bearer_token", "token": {"env_var": "MY_TOKEN"}})
         assert headers == {"Authorization": "Bearer secret123"}
 
     def test_new_form_env_var_ref(self, monkeypatch):
@@ -63,7 +63,7 @@ class TestBearerToken:
     def test_missing_env_var_raises(self, monkeypatch):
         monkeypatch.delenv("MISSING_TOKEN", raising=False)
         with pytest.raises(AuthError, match="MISSING_TOKEN"):
-            build_auth_headers({"type": "bearer_token", "token_env_var": "MISSING_TOKEN"})
+            build_auth_headers({"type": "bearer_token", "token": {"env_var": "MISSING_TOKEN"}})
 
     def test_missing_config_key_raises(self):
         with pytest.raises(AuthError, match="token"):
@@ -73,7 +73,7 @@ class TestBearerToken:
 class TestApiKeyHeader:
     def test_default_header_name(self, monkeypatch):
         monkeypatch.setenv("MY_KEY", "k1")
-        headers = build_auth_headers({"type": "api_key_header", "key_env_var": "MY_KEY"})
+        headers = build_auth_headers({"type": "api_key_header", "key": {"env_var": "MY_KEY"}})
         assert headers == {"X-API-Key": "k1"}
 
     def test_custom_header_name(self, monkeypatch):
@@ -81,7 +81,7 @@ class TestApiKeyHeader:
         headers = build_auth_headers(
             {
                 "type": "api_key_header",
-                "key_env_var": "MY_KEY",
+                "key": {"env_var": "MY_KEY"},
                 "header_name": "Ocp-Apim-Subscription-Key",
             }
         )
@@ -93,7 +93,11 @@ class TestBasic:
         monkeypatch.setenv("USER_VAR", "alice")
         monkeypatch.setenv("PASS_VAR", "s3cret")
         headers = build_auth_headers(
-            {"type": "basic", "username_env_var": "USER_VAR", "password_env_var": "PASS_VAR"}
+            {
+                "type": "basic",
+                "username": {"env_var": "USER_VAR"},
+                "password": {"env_var": "PASS_VAR"},
+            }
         )
         expected = base64.b64encode(b"alice:s3cret").decode()
         assert headers == {"Authorization": f"Basic {expected}"}

@@ -369,14 +369,14 @@ class TestLiteralSecrets:
             )
         )
 
-    def test_the_legacy_env_var_forms_are_accepted(self):
-        validate_config(cfg(auth={"type": "bearer_token", "token_env_var": "TOK"}))
+    def test_env_var_references_are_accepted(self):
+        validate_config(cfg(auth={"type": "bearer_token", "token": {"env_var": "TOK"}}))
         validate_config(
             cfg(
                 auth={
                     "type": "basic",
                     "username": "alice",
-                    "password_env_var": "PWD",
+                    "password": {"env_var": "PWD"},
                 }
             )
         )

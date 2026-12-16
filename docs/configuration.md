@@ -425,8 +425,6 @@ Wherever a value is marked *secret ref*, three forms are accepted:
 
 Resolved values are automatically stripped of leading/trailing whitespace and newlines (a classic source of opaque 401s).
 
-Legacy form still supported: `token_env_var`, `key_env_var`, `username_env_var`, `password_env_var` (equivalent to `{"env_var": ...}` on the matching key).
-
 ### Literal secrets are refused
 
 Validation rejects a literal string in a field that holds a secret, because a configuration file is read, copied and committed far more freely than a vault:

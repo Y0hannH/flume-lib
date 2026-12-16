@@ -489,7 +489,7 @@ def render() -> str:
         lines.append("|---|---|---|---|")
         for key in keys:
             if key in required:
-                # 'token' ou 'token_env_var' : requis en groupe, pas seul
+                # 'token_url' ou 'tenant_id' : requis en groupe, pas seul
                 groups = V._AUTH_REQUIRED.get(scope.split(".", 1)[-1], ())
                 group = next((g for g in groups if key in g), ())
                 mark = "one of" if len(group) > 1 else "yes"
