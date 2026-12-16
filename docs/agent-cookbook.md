@@ -35,7 +35,7 @@ Facts that shape the code you write:
 - **Typing:** each column is typed from all the values of a batch — integers → `bigint`, floats (or ints and floats) → `double`, booleans → `boolean`, anything else → `string`. Nested objects and lists are stored as **one JSON string column**; the library never flattens. Dates and timestamps stay strings unless `write.column_types` declares them. A column declared there exists in the table even when the API omits the field. Once a table exists, its column types win: a batch that does not fit fails the run rather than being coerced. A column that cannot be typed is written as text and reported in `warnings`.
 - **Every written row carries `_flume_run_id` and `_flume_ingested_at`** (lineage; do not name an API field like that).
 - **At-least-once.** Rows are committed by batches of `batch_size` (default 50 000). A run that fails midway leaves its earlier batches in the table. Data is committed **before** its watermark.
-- **Technical tables** are created in `log_schema` (default `flume`): `watermark` (`source_name`, `last_value`, `updated_ts`), `log_runs` (`run_id`, `source_name`, `start_ts`, `end_ts`, `status`, `rows_loaded`, `error_message` — it does **not** carry `warnings`), `run_locks` (only with `single_instance`).
+- **Technical tables** are created in `log_schema` (default `flume`): `watermark` (`source_name`, `last_value`, `updated_ts`), `log_runs` (`run_id`, `source_name`, `start_ts`, `end_ts`, `status`, `rows_loaded`, `error_message`, then the detail of the run, `warnings` included), `run_locks` (only with `single_instance`).
 - **Not exactly-once.** An appending source needs de-duplication on `_flume_run_id` by the consumer.
 
 ### Public API

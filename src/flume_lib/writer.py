@@ -29,9 +29,6 @@ from flume_lib.watermark import write_watermark
 # annulation ciblée d'un run). Préfixées pour éviter toute collision avec les
 # champs de l'API.
 LINEAGE_RUN_ID = "_flume_run_id"
-
-
-LINEAGE_RUN_ID = "_flume_run_id"
 LINEAGE_INGESTED_AT = "_flume_ingested_at"
 
 
