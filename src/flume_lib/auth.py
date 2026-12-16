@@ -60,17 +60,10 @@ class AuthError(Exception):
 
 
 def _resolve(auth_config: dict, field: str) -> str:
-    """Résout un credential : nouvelle forme (référence sous la clé `field`)
-    ou forme historique `{field}_env_var`."""
-    legacy_key = f"{field}_env_var"
-    if legacy_key in auth_config:
-        ref = {"env_var": auth_config[legacy_key]}
-    elif field in auth_config:
-        ref = auth_config[field]
-    else:
-        raise AuthError(
-            f"Key '{field}' (or '{legacy_key}') missing from the auth config"
-        )
+    """Résout le credential référencé sous la clé `field`."""
+    if field not in auth_config:
+        raise AuthError(f"Key '{field}' missing from the auth config")
+    ref = auth_config[field]
     try:
         return resolve_secret(ref, field, sensitive=field in SECRET_FIELDS)
     except SecretResolutionError as exc:
@@ -265,7 +258,7 @@ def _build_oauth1(auth_config: dict) -> OAuth1Signer:
     }
     # Le token est optionnel : OAuth 1.0a « two-legged » n'en a pas. Les APIs
     # à jetons applicatifs en fournissent toujours un.
-    if "token" in auth_config or "token_env_var" in auth_config:
+    if "token" in auth_config:
         kwargs["token"] = _resolve(auth_config, "token")
         kwargs["token_secret"] = _resolve(auth_config, "token_secret")
     try:

@@ -13,7 +13,7 @@ runs en parallèle se gêneraient). Cette fonction est à lancer **hors des runs
 de temps en temps — une fois par semaine suffit largement.
 """
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from flume_lib._delta import (
     DEFAULT_LAKEHOUSE_TABLES_PATH,
@@ -61,7 +61,7 @@ def _prune_watermarks(uri: str, storage_options) -> int:
 
 def compact_technical_tables(
     lakehouse_tables_path: str = DEFAULT_LAKEHOUSE_TABLES_PATH,
-    schema: str = DEFAULT_LOG_SCHEMA,
+    log_schema: str = DEFAULT_LOG_SCHEMA,
     storage_options: dict | None = None,
     vacuum: bool = False,
 ) -> dict[str, dict]:
@@ -79,10 +79,10 @@ def compact_technical_tables(
     (`files_removed`, `files_added`) ; une table absente donne zéro partout.
     À lancer entre deux runs, pas pendant."""
     resolved = resolve_lakehouse_tables_path(lakehouse_tables_path)
-    expired_before = stamp(datetime.now(timezone.utc) - LOCK_ROWS_KEPT_FOR)
+    expired_before = stamp(datetime.now(UTC) - LOCK_ROWS_KEPT_FOR)
     report = {}
     for name in (WATERMARK_TABLE, LOCKS_TABLE, LOG_RUNS_TABLE):
-        uri = table_uri(resolved, schema, name)
+        uri = table_uri(resolved, log_schema, name)
         if name == WATERMARK_TABLE:
             pruned = _prune_watermarks(uri, storage_options)
         elif name == LOCKS_TABLE:

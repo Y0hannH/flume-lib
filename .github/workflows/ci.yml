@@ -17,7 +17,7 @@ permissions:
   contents: read
 
 jobs:
-  # Lint et suite sur les trois versions de kernel Fabric. Défini une seule
+  # Lint et suite sur les versions de kernel Fabric supportées. Défini une seule
   # fois, dans tests.yml, parce que Release s'appuie sur la même définition.
   tests:
     uses: ./.github/workflows/tests.yml
@@ -86,9 +86,9 @@ jobs:
 
       - name: Lockfiles match their sources
         run: |
-          uv pip compile pyproject.toml --universal --python-version 3.10 \
+          uv pip compile pyproject.toml --universal --python-version 3.11 \
             --generate-hashes --no-header -o requirements/runtime.txt
-          uv pip compile requirements/build.in --universal --python-version 3.10 \
+          uv pip compile requirements/build.in --universal --python-version 3.11 \
             --generate-hashes --no-header -o requirements/build.txt
           git diff --exit-code requirements/
 

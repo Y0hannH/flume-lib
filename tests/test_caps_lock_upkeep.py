@@ -13,7 +13,7 @@ de watermark qui accumule un fichier par run.
 import io
 import threading
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 import requests
@@ -49,6 +49,7 @@ from flume_lib.validation import ConfigError, validate_config
 from flume_lib.watermark import read_watermark, write_watermark
 
 BASE = {
+    "name": "s",
     "base_url": "https://api.test/items",
     "target_schema": "bronze",
     "target_table": "items",
@@ -381,7 +382,7 @@ class TestRunLock:
 
         real = locks.active_runs
         calls = {"n": 0}
-        rival = {"run-rival": stamp(datetime.now(timezone.utc))}
+        rival = {"run-rival": stamp(datetime.now(UTC))}
 
         def fake(uri, source_name, storage_options=None, now=None):
             calls["n"] += 1
@@ -598,7 +599,7 @@ class TestCompactTechnicalTables:
         assert read_watermark(str(tmp_path), "o'brien") == "v2"
 
     def test_expired_lock_rows_go_but_live_ones_stay(self, tmp_path):
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         uri = f"{tmp_path}/flume/{LOCKS_TABLE}"
 
         def row(run_id, expires):
@@ -648,8 +649,8 @@ class TestCompactTechnicalTables:
 
     def test_a_custom_schema_is_honoured(self, tmp_path):
         for value in ("1", "2"):
-            write_watermark(str(tmp_path), "a", value, schema="ops")
+            write_watermark(str(tmp_path), "a", value, log_schema="ops")
             time.sleep(0.002)
-        report = compact_technical_tables(str(tmp_path), schema="ops")
+        report = compact_technical_tables(str(tmp_path), log_schema="ops")
         assert report["watermark"]["rows_pruned"] == 1
-        assert read_watermark(str(tmp_path), "a", schema="ops") == "2"
+        assert read_watermark(str(tmp_path), "a", log_schema="ops") == "2"

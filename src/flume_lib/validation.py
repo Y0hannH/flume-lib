@@ -19,9 +19,9 @@ from flume_lib.secrets_ import SENSITIVE_NAME_RE
 from flume_lib.templating import NORMALIZERS, VALUE_FORMATS, templated_placeholders
 
 # Clés top-level
-_REQUIRED = ("base_url", "target_schema", "target_table")
+_REQUIRED = ("base_url", "target_schema", "target_table", "name")
 _OPTIONAL = (
-    "name", "params", "auth", "pagination", "incremental", "retry",
+    "params", "auth", "pagination", "incremental", "retry",
     "timeout_seconds", "method", "body", "body_format", "headers",
     "errors", "template_paths", "batch_size", "write", "allow_body_on_get",
     "fail_on_empty", "allow_insecure_http", "allow_literal_secrets",
@@ -29,18 +29,14 @@ _OPTIONAL = (
     "max_requests_per_second", "proxy", "ca_bundle", "persist_cookies",
 )
 
-# Clés autorisées par type d'auth. Les formes historiques *_env_var sont
-# acceptées au même titre que les références de secret.
+# Clés autorisées par type d'auth
 _AUTH_KEYS = {
     "none": (),
-    "bearer_token": ("token", "token_env_var", "header_name", "value_prefix"),
-    "api_key_header": ("key", "key_env_var", "header_name"),
-    "basic": (
-        "username", "password", "username_env_var", "password_env_var",
-    ),
+    "bearer_token": ("token", "header_name", "value_prefix"),
+    "api_key_header": ("key", "header_name"),
+    "basic": ("username", "password"),
     "oauth2_client_credentials": (
-        "token_url", "tenant_id", "client_id", "client_secret",
-        "client_id_env_var", "client_secret_env_var", "scope", "client_auth",
+        "token_url", "tenant_id", "client_id", "client_secret", "scope", "client_auth",
         "urlencode_credentials", "timeout_seconds",
     ),
     "token_endpoint": (
@@ -50,30 +46,22 @@ _AUTH_KEYS = {
     ),
     "oauth1": (
         "consumer_key", "consumer_secret", "token", "token_secret",
-        "consumer_key_env_var", "consumer_secret_env_var",
-        "token_env_var", "token_secret_env_var",
         "realm", "signature_method",
     ),
 }
 
 # Groupes de clés dont au moins une doit être présente
 _AUTH_REQUIRED = {
-    "bearer_token": (("token", "token_env_var"),),
-    "api_key_header": (("key", "key_env_var"),),
-    "basic": (
-        ("username", "username_env_var"),
-        ("password", "password_env_var"),
-    ),
+    "bearer_token": (("token",),),
+    "api_key_header": (("key",),),
+    "basic": (("username",), ("password",)),
     "oauth2_client_credentials": (
         ("token_url", "tenant_id"),
-        ("client_id", "client_id_env_var"),
-        ("client_secret", "client_secret_env_var"),
+        ("client_id",),
+        ("client_secret",),
     ),
     "token_endpoint": (("token_url",),),
-    "oauth1": (
-        ("consumer_key", "consumer_key_env_var"),
-        ("consumer_secret", "consumer_secret_env_var"),
-    ),
+    "oauth1": (("consumer_key",), ("consumer_secret",)),
 }
 
 # Clés acceptées par toutes les stratégies de pagination
@@ -121,8 +109,7 @@ _RETRY_KEYS = ("max_attempts", "backoff_multiplier", "max_retry_after_seconds", 
 
 # Champs d'auth dont la valeur est un secret : une chaîne littérale y est
 # refusée. Les identifiants publics (client_id, username, consumer_key) n'y
-# figurent pas. Les formes historiques `*_env_var` sont des références, pas des
-# littéraux, et ne passent jamais par là.
+# figurent pas.
 _AUTH_SECRET_FIELDS = {
     "bearer_token": ("token",),
     "api_key_header": ("key",),
@@ -404,6 +391,21 @@ class _Flags(NamedTuple):
     allow_literals: bool
 
 
+def _validate_name(config: dict) -> None:
+    """`name` est l'identité de la source : la clé de son watermark, de ses
+    lignes de `log_runs` et de son verrou. Facultatif, il valait la même
+    constante pour toutes les sources qui l'omettaient — deux sources
+    incrémentales sans nom partageaient un watermark, et la seconde partait de
+    celui de la première en sautant ses propres lignes, en `success`."""
+    name = config.get("name")
+    if not isinstance(name, str) or not name.strip():
+        raise ConfigError(
+            "config: 'name' required, a non-empty string — it identifies the source "
+            "in the watermark, log_runs and the run lock, and two sources must not "
+            "share it"
+        )
+
+
 def _validate_top_level(config: dict) -> _Flags:
     """Clés racine, méthode HTTP, drapeaux booléens et `base_url`."""
     if not isinstance(config, dict):
@@ -411,8 +413,9 @@ def _validate_top_level(config: dict) -> _Flags:
 
     _check_unknown("config", config, _REQUIRED + _OPTIONAL)
     for key in _REQUIRED:
-        if not config.get(key):
+        if key != "name" and not config.get(key):
             raise ConfigError(f"config: '{key}' required")
+    _validate_name(config)
 
     method = str(config.get("method", "GET")).upper()
     if method not in ("GET", "POST", "PUT", "PATCH"):
@@ -554,9 +557,7 @@ def _validate_oauth1(auth: dict) -> None:
             f"auth: unknown 'signature_method' '{signature_method}' — "
             f"expected one of: {known}"
         )
-    has_token = "token" in auth or "token_env_var" in auth
-    has_secret = "token_secret" in auth or "token_secret_env_var" in auth
-    if has_token != has_secret:
+    if ("token" in auth) != ("token_secret" in auth):
         raise ConfigError(
             "auth: 'token' and 'token_secret' go together — "
             "omitting both yields two-legged OAuth 1.0a"
@@ -592,12 +593,28 @@ def _validate_token_endpoint_method(auth: dict) -> None:
         )
 
 
+def _refuse_removed_env_var_keys(auth: dict, auth_type: str) -> None:
+    """Les clés `<champ>_env_var` ont été retirées en 0.24. « Clé inconnue »
+    n'aiderait personne : le message donne la ligne à écrire à la place."""
+    for key in auth:
+        if not isinstance(key, str) or not key.endswith("_env_var"):
+            continue
+        field = key.removesuffix("_env_var")
+        if field in _AUTH_KEYS[auth_type]:
+            raise ConfigError(
+                f"auth: '{key}' was removed in 0.24 — write "
+                f'"{field}": {{"env_var": "NAME"}} instead, with NAME the '
+                "environment variable it named"
+            )
+
+
 def _validate_auth(config: dict, allow_http: bool, allow_literals: bool) -> None:
     """Bloc `auth` : type, clés, secrets, URL du token."""
     auth = config.get("auth")
     if auth is None:
         return
     auth_type = _check_type("auth", auth, _AUTH_KEYS, "none")
+    _refuse_removed_env_var_keys(auth, auth_type)
     _check_unknown("auth", auth, ("type",) + _AUTH_KEYS[auth_type])
     _check_required_groups("auth", auth, _AUTH_REQUIRED.get(auth_type, ()))
     _check_number("auth", auth, "timeout_seconds", integer=False)

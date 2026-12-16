@@ -5,7 +5,7 @@ name: Release
 # Un lot doit être construit par l'interpréteur de la version visée : pip
 # n'évalue les marqueurs d'environnement que contre l'interpréteur qui tourne,
 # jamais contre --python-version. D'où la matrice — un runner par version de
-# kernel Fabric, et trois lots corrects plutôt qu'un seul, ambigu.
+# kernel Fabric, et un lot correct par version plutôt qu'un seul, ambigu.
 
 on:
   push:
@@ -36,8 +36,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Les trois versions de kernel Fabric Python notebook
-        python-version: ["3.10", "3.11", "3.12"]
+        # Les versions de kernel Fabric Python notebook supportées
+        python-version: ["3.11", "3.12"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

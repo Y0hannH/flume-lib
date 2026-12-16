@@ -15,7 +15,7 @@
 # A literal string is accepted only for values that are not secret: a public
 # username, a scope, a grant type.
 #
-# %pip install --no-index --find-links=/lakehouse/default/Files/libs flume-lib==0.23.0
+# %pip install --no-index --find-links=/lakehouse/default/Files/libs flume-lib==0.24.0
 
 from flume_lib import run_source
 
@@ -41,26 +41,12 @@ def secret(name: str) -> dict:
 # notebook's own identity, nothing is stored in the config, and rotating the
 # secret changes nothing here. An env var is the practical form for a local run
 # or a CI job, where no vault is reachable.
-#
-# Each type also accepts a **historical** spelling — `token_env_var`,
-# `key_env_var`, `username_env_var`, `client_secret_env_var`, and so on — which
-# names an environment variable directly. It is equivalent to the `env_var`
-# reference and still supported, so configs written against older versions keep
-# working; prefer the reference form in anything new, because it is the only
-# one that can also point at a vault.
 # ---------------------------------------------------------------------------
 
 BEARER_FROM_ENV = {
     "type": "bearer_token",
     "token": {"env_var": "EXAMPLE_API_TOKEN"},
 }
-
-BEARER_FROM_ENV_LEGACY = {
-    "type": "bearer_token",
-    # Exactly the same thing as above, in the older spelling.
-    "token_env_var": "EXAMPLE_API_TOKEN",
-}
-
 
 # ---------------------------------------------------------------------------
 # 1. `bearer_token` — a static token in a header.
@@ -101,7 +87,7 @@ API_KEY = {
 API_KEY_FROM_ENV = {
     "type": "api_key_header",
     "header_name": "Ocp-Apim-Subscription-Key",
-    "key_env_var": "APIM_SUBSCRIPTION_KEY",
+    "key": {"env_var": "APIM_SUBSCRIPTION_KEY"},
 }
 
 # An API key expected in the *query string* has no auth type: it is not a
@@ -134,8 +120,8 @@ BASIC = {
 # changes, the rest of the config is identical.
 BASIC_FROM_ENV = {
     "type": "basic",
-    "username_env_var": "EXAMPLE_API_USER",
-    "password_env_var": "EXAMPLE_API_PASSWORD",
+    "username": {"env_var": "EXAMPLE_API_USER"},
+    "password": {"env_var": "EXAMPLE_API_PASSWORD"},
 }
 
 
@@ -252,8 +238,8 @@ STRICT_RFC_IDP = {**UMBRELLA, "urlencode_credentials": True}
 CLIENT_CREDENTIALS_FROM_ENV = {
     "type": "oauth2_client_credentials",
     "token_url": "https://idp.example.com/oauth2/token",
-    "client_id_env_var": "EXAMPLE_CLIENT_ID",
-    "client_secret_env_var": "EXAMPLE_CLIENT_SECRET",
+    "client_id": {"env_var": "EXAMPLE_CLIENT_ID"},
+    "client_secret": {"env_var": "EXAMPLE_CLIENT_SECRET"},
     "scope": "read:invoices",
     "timeout_seconds": 30,
 }
@@ -299,13 +285,13 @@ SIGNED = {
 }
 
 # Same, from the environment, on an API still on SHA-1.
-SIGNED_LEGACY = {
+SIGNED_SHA1_FROM_ENV = {
     "type": "oauth1",
     "signature_method": "HMAC-SHA1",
-    "consumer_key_env_var": "EXAMPLE_CONSUMER_KEY",
-    "consumer_secret_env_var": "EXAMPLE_CONSUMER_SECRET",
-    "token_env_var": "EXAMPLE_TOKEN_ID",
-    "token_secret_env_var": "EXAMPLE_TOKEN_SECRET",
+    "consumer_key": {"env_var": "EXAMPLE_CONSUMER_KEY"},
+    "consumer_secret": {"env_var": "EXAMPLE_CONSUMER_SECRET"},
+    "token": {"env_var": "EXAMPLE_TOKEN_ID"},
+    "token_secret": {"env_var": "EXAMPLE_TOKEN_SECRET"},
 }
 
 # Two-legged: no token pair at all.

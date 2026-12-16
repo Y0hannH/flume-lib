@@ -211,7 +211,7 @@ class TestEndToEnd:
         assert [c["Accounting_Date_To"] for c in api.calls] == [
             "2026-09-08", "2026-09-15", "2026-09-20",
         ]
-        assert read_watermark(str(tmp_path), "wd_C1", schema="flume") == "2026-09-20"
+        assert read_watermark(str(tmp_path), "wd_C1", log_schema="flume") == "2026-09-20"
 
     def test_the_same_data_with_field_max_stalls_and_says_so(self, tmp_path, monkeypatch):
         api = BoundaryOnlyAPI()

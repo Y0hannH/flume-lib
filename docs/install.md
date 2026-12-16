@@ -6,7 +6,7 @@ How to get flume-lib into a Microsoft Fabric Python notebook, and what the noteb
 
 | What | Detail |
 |---|---|
-| Notebook | A Microsoft Fabric **Python notebook** (non-Spark). Kernels **3.10, 3.11 and 3.12** are supported and tested in CI; the library needs Python ≥ 3.10. |
+| Notebook | A Microsoft Fabric **Python notebook** (non-Spark). Kernels **3.11 and 3.12** are supported and tested in CI; the library needs Python ≥ 3.11. On a 3.10 kernel, stay on flume-lib 0.23.0. |
 | Lakehouse | A **schema-enabled lakehouse** attached as the notebook's default. Schemas cannot be switched on for an existing lakehouse: it must be created with the option on. |
 | Key Vault (optional) | To read secrets from Azure Key Vault, the notebook identity needs **Get** permission on the vault's secrets. |
 | Dependencies | `requests`, `tenacity`, `deltalake`, `arro3-core`. No PySpark, no pandas, no pyarrow. Version bounds are in [`pyproject.toml`](../pyproject.toml); the exact versions that ship in an offline batch are in [`requirements/runtime.txt`](../requirements/runtime.txt). |
@@ -18,7 +18,7 @@ The library is not published on PyPI. It is installed from wheels you upload to 
 
 No code is fetched from GitHub or PyPI when the notebook runs: it installs exactly the files you uploaded.
 
-1. **Get the batch for your kernel.** Each [GitHub Release](https://github.com/Y0hannH/flume-lib/releases) carries one zip per kernel version (3.10, 3.11, 3.12) holding the library, all its dependencies and a `SHA256SUMS.txt`. Or build it yourself on a workstation (library + dependencies resolved for the Fabric kernel — Linux x86_64 — and Python 3.12 by default):
+1. **Get the batch for your kernel.** Each [GitHub Release](https://github.com/Y0hannH/flume-lib/releases) carries one zip per kernel version (3.11, 3.12) holding the library, all its dependencies and a `SHA256SUMS.txt`. Or build it yourself on a workstation (library + dependencies resolved for the Fabric kernel — Linux x86_64 — and Python 3.12 by default):
 
    ```bash
    git clone https://github.com/Y0hannH/flume-lib.git
@@ -34,7 +34,7 @@ No code is fetched from GitHub or PyPI when the notebook runs: it installs exact
 3. **In the notebook:**
 
    ```python
-   %pip install --no-index --find-links=/lakehouse/default/Files/libs flume-lib==0.23.0
+   %pip install --no-index --find-links=/lakehouse/default/Files/libs flume-lib==0.24.0
    ```
 
 `--no-index` guarantees pip resolves only from that folder.

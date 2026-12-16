@@ -39,6 +39,9 @@ from flume_lib.writer import (
 
 DRY_RUN_SAMPLE_SIZE = 3
 
+# Libellé, dans RunResult et log_runs, d'une config refusée faute de `name`.
+UNNAMED_SOURCE = "<sans_nom>"
+
 
 # Préfixe du montage local du lakehouse par défaut : delta-rs ne peut pas y
 # commiter. `resolve_lakehouse_tables_path` le remplace par une URI ABFSS ; s'il
@@ -213,7 +216,7 @@ def _prepare_incremental(
     stored_watermark = read_watermark(
         target.lakehouse_tables_path,
         target.source_name,
-        schema=target.log_schema,
+        log_schema=target.log_schema,
         storage_options=target.storage_options,
     )
     progress.stored_watermark = stored_watermark
@@ -445,7 +448,11 @@ def run_source(
     l'URI ABFSS OneLake du lakehouse par défaut (le montage local ne permet
     pas le commit du transaction log delta-rs). storage_options est passé tel
     quel à delta-rs pour un stockage non-Fabric ou une auth spécifique."""
-    source_name = config.get("name", "<sans_nom>") if isinstance(config, dict) else "<sans_nom>"
+    # Lu avant la validation : une config refusée laisse quand même sa ligne
+    # dans log_runs, sous ce libellé si c'est le nom qui manque.
+    declared = config.get("name") if isinstance(config, dict) else None
+    named = isinstance(declared, str) and declared.strip()
+    source_name: str = str(declared) if named else UNNAMED_SOURCE
     run_id = str(uuid.uuid4())
     start_ts = _utc_now()
     started = time.monotonic()

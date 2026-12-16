@@ -26,7 +26,7 @@ jobs:
       fail-fast: false
       matrix:
         # Versions des kernels Fabric Python notebook
-        python-version: ["3.10", "3.11", "3.12"]
+        python-version: ["3.11", "3.12"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -74,7 +74,7 @@ jobs:
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.10"
+          python-version: "3.11"
           cache: pip
 
       - name: Install the lowest allowed version of each dependency
@@ -84,7 +84,7 @@ jobs:
           # aussi descendre hatchling, le backend de build, à une version qui
           # n'existe plus sous forme exploitable
           uv pip compile pyproject.toml --resolution lowest-direct \
-            --python-version 3.10 --no-header --no-annotate -o minimum.txt
+            --python-version 3.11 --no-header --no-annotate -o minimum.txt
           cat minimum.txt
           pip install -r minimum.txt
           pip install --no-deps .

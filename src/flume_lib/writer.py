@@ -6,7 +6,7 @@ avec `checkpoint`, à la fin du run sinon. Ordre délibéré : les données, pui
 le watermark (at-least-once)."""
 
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from flume_lib._delta import (
     merge_records,
@@ -28,9 +28,6 @@ from flume_lib.watermark import write_watermark
 # relier une ligne au run qui l'a produite (dédoublonnage après retry partiel,
 # annulation ciblée d'un run). Préfixées pour éviter toute collision avec les
 # champs de l'API.
-LINEAGE_RUN_ID = "_flume_run_id"
-
-
 LINEAGE_RUN_ID = "_flume_run_id"
 LINEAGE_INGESTED_AT = "_flume_ingested_at"
 
@@ -57,7 +54,7 @@ class EmptyResultError(Exception):
 
 
 def _utc_now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 @dataclass(frozen=True)
@@ -365,7 +362,7 @@ class _BatchWriter:
             self._target.lakehouse_tables_path,
             self._target.source_name,
             target,
-            schema=self._target.log_schema,
+            log_schema=self._target.log_schema,
             storage_options=self._storage_options,
         )
         self._written = target

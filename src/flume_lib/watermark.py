@@ -10,7 +10,7 @@ positionnel, ce qui interdit de donner un défaut au premier seul — d'où le
 contrôle explicite plus bas. Appeler par mots-clés : `read_watermark(
 source_name="s")`."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from flume_lib._delta import (
     DEFAULT_LAKEHOUSE_TABLES_PATH,
@@ -26,10 +26,10 @@ from flume_lib._delta import (
 WATERMARK_TABLE = "watermark"
 
 
-def _watermark_uri(lakehouse_tables_path: str, schema: str) -> str:
+def _watermark_uri(lakehouse_tables_path: str, log_schema: str) -> str:
     # idempotent : un chemin déjà résolu (ou non Fabric) ressort inchangé
     resolved = resolve_lakehouse_tables_path(lakehouse_tables_path)
-    return table_uri(resolved, schema, WATERMARK_TABLE)
+    return table_uri(resolved, log_schema, WATERMARK_TABLE)
 
 
 def _require(name: str, value: str | None) -> str:
@@ -41,12 +41,12 @@ def _require(name: str, value: str | None) -> str:
 def read_watermark(
     lakehouse_tables_path: str = DEFAULT_LAKEHOUSE_TABLES_PATH,
     source_name: str | None = None,
-    schema: str = DEFAULT_LOG_SCHEMA,
+    log_schema: str = DEFAULT_LOG_SCHEMA,
     storage_options: dict | None = None,
 ) -> str | None:
     """Watermark courant d'une source, ou None s'il n'y en a pas."""
     source_name = _require("source_name", source_name)
-    uri = _watermark_uri(lakehouse_tables_path, schema)
+    uri = _watermark_uri(lakehouse_tables_path, log_schema)
     rows = query_table(
         uri,
         # la valeur est citée par `sql_quote` ; le reste est une constante
@@ -63,7 +63,7 @@ def write_watermark(
     lakehouse_tables_path: str = DEFAULT_LAKEHOUSE_TABLES_PATH,
     source_name: str | None = None,
     last_value: str | None = None,
-    schema: str = DEFAULT_LOG_SCHEMA,
+    log_schema: str = DEFAULT_LOG_SCHEMA,
     storage_options: dict | None = None,
 ) -> None:
     """Ajoute une ligne : le watermark courant est la plus récente par source.
@@ -72,14 +72,14 @@ def write_watermark(
     `reset_watermark` pour repartir d'une page blanche."""
     _require("source_name", source_name)
     _require("last_value", last_value)
-    uri = _watermark_uri(lakehouse_tables_path, schema)
+    uri = _watermark_uri(lakehouse_tables_path, log_schema)
     write_records(
         uri,
         [
             {
                 "source_name": source_name,
                 "last_value": str(last_value),
-                "updated_ts": datetime.now(timezone.utc).isoformat(),
+                "updated_ts": datetime.now(UTC).isoformat(),
             }
         ],
         storage_options=storage_options,
@@ -88,7 +88,7 @@ def write_watermark(
 
 def reset_watermark(
     source_name: str,
-    schema: str = DEFAULT_LOG_SCHEMA,
+    log_schema: str = DEFAULT_LOG_SCHEMA,
     storage_options: dict | None = None,
     lakehouse_tables_path: str = DEFAULT_LAKEHOUSE_TABLES_PATH,
 ) -> int:
@@ -101,7 +101,7 @@ def reset_watermark(
     recharge. À exécuter entre deux runs, pas pendant un."""
     if not isinstance(source_name, str) or not source_name:
         raise ValueError("reset_watermark: source_name must be a non-empty string")
-    uri = _watermark_uri(lakehouse_tables_path, schema)
+    uri = _watermark_uri(lakehouse_tables_path, log_schema)
     return delete_rows(
         uri, f"source_name = {sql_quote(source_name)}", storage_options=storage_options
     )

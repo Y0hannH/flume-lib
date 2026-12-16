@@ -35,7 +35,7 @@ Facts that shape the code you write:
 - **Typing:** each column is typed from all the values of a batch — integers → `bigint`, floats (or ints and floats) → `double`, booleans → `boolean`, anything else → `string`. Nested objects and lists are stored as **one JSON string column**; the library never flattens. Dates and timestamps stay strings unless `write.column_types` declares them. A column declared there exists in the table even when the API omits the field. Once a table exists, its column types win: a batch that does not fit fails the run rather than being coerced. A column that cannot be typed is written as text and reported in `warnings`.
 - **Every written row carries `_flume_run_id` and `_flume_ingested_at`** (lineage; do not name an API field like that).
 - **At-least-once.** Rows are committed by batches of `batch_size` (default 50 000). A run that fails midway leaves its earlier batches in the table. Data is committed **before** its watermark.
-- **Technical tables** are created in `log_schema` (default `flume`): `watermark` (`source_name`, `last_value`, `updated_ts`), `log_runs` (`run_id`, `source_name`, `start_ts`, `end_ts`, `status`, `rows_loaded`, `error_message` — it does **not** carry `warnings`), `run_locks` (only with `single_instance`).
+- **Technical tables** are created in `log_schema` (default `flume`): `watermark` (`source_name`, `last_value`, `updated_ts`), `log_runs` (`run_id`, `source_name`, `start_ts`, `end_ts`, `status`, `rows_loaded`, `error_message`, then the detail of the run, `warnings` included), `run_locks` (only with `single_instance`).
 - **Not exactly-once.** An appending source needs de-duplication on `_flume_run_id` by the consumer.
 
 ### Public API
@@ -55,10 +55,10 @@ from flume_lib import (
 | `validate_config` | `(config)` | `None`. Raises only `ConfigError`. |
 | `run_sources` | `(configs, lakehouse_tables_path=…, storage_options=None, log_schema="flume", dry_run=False, max_workers=1, stop_on_failure=False, on_progress=None)` | `SourcesResult`: `.results` (input order), `.succeeded`, `.failed`, `.skipped`, `.rows_loaded`, `.ok`, `.summary()`, `.raise_for_failures()` (raises `RunSourcesError`). `ValueError` before any run on a bad list, a missing or duplicate `name`, or two sources on one table with `max_workers > 1`. A failing source is a failed `RunResult`, never an exception. `on_progress(source_name, pages, rows)`. |
 | `run_source_windows` | `(config_factory, until, max_span_days, max_iterations=1000, lakehouse_tables_path=…, storage_options=None, log_schema="flume", on_progress=None)` | `list[RunResult]`. Raises `WindowRunError` (`.results` holds the runs so far) or `ValueError` on bad arguments. |
-| `read_watermark` | `(lakehouse_tables_path=…, source_name=None, schema="flume", storage_options=None)` | `str \| None`. `source_name` is required: **call by keyword**. |
-| `write_watermark` | `(lakehouse_tables_path=…, source_name=None, last_value=None, schema="flume", storage_options=None)` | `None`. Appends a row. |
-| `reset_watermark` | `(source_name, schema="flume", storage_options=None, lakehouse_tables_path=…)` | `int`, rows deleted for that source only. |
-| `compact_technical_tables` | `(lakehouse_tables_path=…, schema="flume", storage_options=None, vacuum=False)` | `dict` per table: `rows_pruned`, `files_removed`, `files_added`. |
+| `read_watermark` | `(lakehouse_tables_path=…, source_name=None, log_schema="flume", storage_options=None)` | `str \| None`. `source_name` is required: **call by keyword**. |
+| `write_watermark` | `(lakehouse_tables_path=…, source_name=None, last_value=None, log_schema="flume", storage_options=None)` | `None`. Appends a row. |
+| `reset_watermark` | `(source_name, log_schema="flume", storage_options=None, lakehouse_tables_path=…)` | `int`, rows deleted for that source only. |
+| `compact_technical_tables` | `(lakehouse_tables_path=…, log_schema="flume", storage_options=None, vacuum=False)` | `dict` per table: `rows_pruned`, `files_removed`, `files_added`. |
 | `compact_data_tables` | `(tables, lakehouse_tables_path=…, storage_options=None, vacuum=False, retention_hours=168)` | `dict` per `"schema.table"`: `files_removed`, `files_added`, and `files_vacuumed` with `vacuum=True`. `ValueError` before any work if a table is absent or `retention_hours` < 168. Between runs. |
 | `retype_columns` | `(target_schema, target_table, column_types, lakehouse_tables_path=…, storage_options=None)` | `int`, rows rewritten. Changes the type of existing columns (`double`, `bigint`, `boolean`, `string`, `decimal(p,s)`, `date`); every value is checked first, nothing is written if one does not fit. Raises `DeltaWriteError`. |
 | `resolve_lakehouse_tables_path` | `(path)` | `str`; in Fabric, the ABFSS URI of the default lakehouse. |
@@ -69,11 +69,11 @@ from flume_lib import (
 
 ## 2. Fabric notebook facts
 
-- The notebook is a **Python notebook (non-Spark)**, kernel 3.10, 3.11 or 3.12, with a **schema-enabled lakehouse attached as default**. There is no `spark` session and none is needed.
+- The notebook is a **Python notebook (non-Spark)**, kernel 3.11 or 3.12, with a **schema-enabled lakehouse attached as default**. There is no `spark` session and none is needed.
 - **Install** from wheels uploaded to the lakehouse, with the version pinned (a notebook cell of its own, run before the imports):
 
   ```text
-  %pip install --no-index --find-links=/lakehouse/default/Files/libs flume-lib==0.23.0
+  %pip install --no-index --find-links=/lakehouse/default/Files/libs flume-lib==0.24.0
   ```
 
   The library is not on PyPI. If the user has not uploaded the wheels, point them to [install.md](install.md); do not write `pip install flume-lib`.
@@ -156,7 +156,7 @@ Do not guess 2 or 5: a wrong auth fails visibly, a wrong reload strategy silentl
 
 ### 4.2 Minimal config
 
-Three keys are required: `base_url`, `target_schema`, `target_table`. Everything else has a default.
+Four keys are required: `name`, `base_url`, `target_schema`, `target_table`. Everything else has a default.
 
 ```json config
 {
@@ -800,7 +800,7 @@ Every key the validator accepts, its block, whether it is required, and its defa
 | `base_url` | yes | — |  |
 | `target_schema` | yes | — |  |
 | `target_table` | yes | — |  |
-| `name` | — | `"<sans_nom>"` | identity in `log_runs` and `watermark` |
+| `name` | yes | — | identity in `log_runs` and `watermark` |
 | `params` | — | `{}` | fixed query params, sent on every call beside the pagination params |
 | `auth` | — | — |  |
 | `pagination` | — | — |  |
@@ -890,8 +890,7 @@ Every key the validator accepts, its block, whether it is required, and its defa
 
 | Key | Required | Default | Note |
 |---|---|---|---|
-| `token` | one of | — |  |
-| `token_env_var` | one of | — |  |
+| `token` | yes | — |  |
 | `header_name` | — | `"Authorization"` |  |
 | `value_prefix` | — | `"Bearer "` | raw concatenation, trailing space included; `""` sends the bare token |
 
@@ -899,18 +898,15 @@ Every key the validator accepts, its block, whether it is required, and its defa
 
 | Key | Required | Default | Note |
 |---|---|---|---|
-| `key` | one of | — |  |
-| `key_env_var` | one of | — |  |
+| `key` | yes | — |  |
 | `header_name` | — | `"X-API-Key"` |  |
 
 #### `auth` — `"type": "basic"`
 
 | Key | Required | Default | Note |
 |---|---|---|---|
-| `username` | one of | — |  |
-| `password` | one of | — |  |
-| `username_env_var` | one of | — |  |
-| `password_env_var` | one of | — |  |
+| `username` | yes | — |  |
+| `password` | yes | — |  |
 
 #### `auth` — `"type": "oauth2_client_credentials"`
 
@@ -918,10 +914,8 @@ Every key the validator accepts, its block, whether it is required, and its defa
 |---|---|---|---|
 | `token_url` | one of | — |  |
 | `tenant_id` | one of | — | Entra ID shortcut; builds the token URL instead of `token_url` |
-| `client_id` | one of | — |  |
-| `client_secret` | one of | — |  |
-| `client_id_env_var` | one of | — |  |
-| `client_secret_env_var` | one of | — |  |
+| `client_id` | yes | — |  |
+| `client_secret` | yes | — |  |
 | `scope` | — | — |  |
 | `client_auth` | — | `"body"` |  |
 | `urlencode_credentials` | — | — | form-urlencodes id and secret in the Basic header (RFC 6749 §2.3.1); needs `"client_auth": "basic"` |
@@ -946,14 +940,10 @@ Every key the validator accepts, its block, whether it is required, and its defa
 
 | Key | Required | Default | Note |
 |---|---|---|---|
-| `consumer_key` | one of | — |  |
-| `consumer_secret` | one of | — |  |
+| `consumer_key` | yes | — |  |
+| `consumer_secret` | yes | — |  |
 | `token` | — | — | goes with `token_secret`; omitting both gives the two-legged flavor |
 | `token_secret` | — | — | goes with `token` |
-| `consumer_key_env_var` | one of | — |  |
-| `consumer_secret_env_var` | one of | — |  |
-| `token_env_var` | — | — |  |
-| `token_secret_env_var` | — | — |  |
 | `realm` | — | — | sent in the header, outside the signature |
 | `signature_method` | — | `"HMAC-SHA256"` | one of `HMAC-SHA1` / `HMAC-SHA256` |
 

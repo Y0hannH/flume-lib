@@ -3,6 +3,7 @@ import pytest
 from flume_lib.validation import ConfigError, validate_config
 
 BASE = {
+    "name": "s",
     "base_url": "https://api.test/items",
     "target_schema": "bronze",
     "target_table": "items",
@@ -49,7 +50,7 @@ class TestTopLevel:
 class TestAuthSection:
     def test_known_types_accepted(self):
         validate_config(cfg(auth={"type": "bearer_token", "token": {"env_var": "T"}}))
-        validate_config(cfg(auth={"type": "api_key_header", "key_env_var": "K"}))
+        validate_config(cfg(auth={"type": "api_key_header", "key": {"env_var": "K"}}))
         validate_config(
             cfg(auth={"type": "basic", "username": "u", "password": {"env_var": "P"}})
         )
@@ -294,15 +295,15 @@ class TestOauth1:
         with pytest.raises(ConfigError, match="unknown key"):
             validate_config(cfg(auth={**self.VALID, "account_id": "1234567"}))
 
-    def test_env_var_forms_are_accepted(self):
+    def test_env_var_references_are_accepted(self):
         validate_config(
             cfg(
                 auth={
                     "type": "oauth1",
-                    "consumer_key_env_var": "CK",
-                    "consumer_secret_env_var": "CS",
-                    "token_env_var": "TK",
-                    "token_secret_env_var": "TS",
+                    "consumer_key": {"env_var": "CK"},
+                    "consumer_secret": {"env_var": "CS"},
+                    "token": {"env_var": "TK"},
+                    "token_secret": {"env_var": "TS"},
                 }
             )
         )
@@ -1046,3 +1047,36 @@ class TestMergeWrite:
                 },
             )
         )
+
+
+class TestRemovedEnvVarKeys:
+    """Les clés `<champ>_env_var` ont été retirées en 0.24 : le message est
+    tout ce que verra quelqu'un qui monte de version sans lire le changelog."""
+
+    @pytest.mark.parametrize(
+        "auth_type, field",
+        [
+            ("bearer_token", "token"),
+            ("api_key_header", "key"),
+            ("basic", "username"),
+            ("basic", "password"),
+            ("oauth2_client_credentials", "client_id"),
+            ("oauth2_client_credentials", "client_secret"),
+            ("oauth1", "consumer_key"),
+            ("oauth1", "consumer_secret"),
+            ("oauth1", "token"),
+            ("oauth1", "token_secret"),
+        ],
+    )
+    def test_the_error_gives_the_replacement(self, auth_type, field):
+        with pytest.raises(ConfigError) as caught:
+            validate_config(cfg(auth={"type": auth_type, f"{field}_env_var": "SOME_VAR"}))
+        message = str(caught.value)
+        assert f"'{field}_env_var' was removed in 0.24" in message
+        assert f'''"{field}": {{"env_var": "NAME"}}''' in message
+
+    def test_a_field_the_type_never_had_is_an_ordinary_unknown_key(self):
+        with pytest.raises(ConfigError, match="unknown"):
+            validate_config(
+                cfg(auth={"type": "bearer_token", "token": {"env_var": "T"}, "nope_env_var": "X"})
+            )

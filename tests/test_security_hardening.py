@@ -32,6 +32,7 @@ from flume_lib.urls_ import REDACTED, safe_url
 from flume_lib.validation import ConfigError, validate_config
 
 BASE = {
+    "name": "s",
     "base_url": "https://api.test/items",
     "target_schema": "bronze",
     "target_table": "items",
@@ -368,14 +369,14 @@ class TestLiteralSecrets:
             )
         )
 
-    def test_the_legacy_env_var_forms_are_accepted(self):
-        validate_config(cfg(auth={"type": "bearer_token", "token_env_var": "TOK"}))
+    def test_env_var_references_are_accepted(self):
+        validate_config(cfg(auth={"type": "bearer_token", "token": {"env_var": "TOK"}}))
         validate_config(
             cfg(
                 auth={
                     "type": "basic",
                     "username": "alice",
-                    "password_env_var": "PWD",
+                    "password": {"env_var": "PWD"},
                 }
             )
         )

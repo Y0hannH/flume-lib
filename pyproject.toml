@@ -4,10 +4,10 @@ build-backend = "hatchling.build"
 
 [project]
 name = "flume-lib"
-version = "0.23.0"
+version = "0.24.0"
 description = "Accélérateur d'ingestion API générique pour notebooks Fabric Python (non-Spark)"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = { text = "MIT" }
 # Chaque borne basse est une version que la CI installe réellement (job
 # `minimum-versions`) ; chaque borne haute est la prochaine version majeure, que
@@ -45,7 +45,7 @@ addopts = "-q"
 
 [tool.ruff]
 line-length = 100
-target-version = "py310"
+target-version = "py311"
 extend-exclude = ["fabric-wheels", "dist"]
 
 [tool.ruff.lint]
@@ -60,7 +60,7 @@ max-complexity = 15
 
 [tool.mypy]
 files = ["src"]
-python_version = "3.10"
+python_version = "3.11"
 warn_unused_ignores = true
 warn_redundant_casts = true
 
