@@ -31,7 +31,7 @@ Looking something up rather than reading through? [cookbook.md](cookbook.md) map
 
 | Key | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `name` | string | no | `<sans_nom>` | Source identifier — used in `watermark`, `log_runs` and `RunResult`. Strongly recommended. |
+| `name` | string | **yes** | — | Source identifier: the key of its `watermark`, of its `log_runs` rows and of its run lock. Unique to the source, and stable — a renamed source restarts from `initial_value`. |
 | `base_url` | string | **yes** | — | Data endpoint URL. |
 | `params` | object | no | `{}` | Fixed query params added to every request (e.g. filters). |
 | `auth` | object | no | no auth | See [Auth](#auth). Absent or `{"type": "none"}` = unauthenticated requests. |
@@ -80,6 +80,7 @@ Search and reporting APIs often require a POST with a JSON payload. Set `method`
 
 ```json
 {
+  "name": "search_results",
   "base_url": "https://api.example.com/v1/search",
   "method": "POST",
   "body": {"query": "status:active", "fields": ["id", "updated_at"]},
@@ -109,6 +110,7 @@ Some APIs require a header that is not authentication. `headers` adds fixed head
 
 ```json
 {
+  "name": "customers",
   "base_url": "https://api.example.com/services/rest/query/v1/sql",
   "headers": {"Prefer": "transient"},
   "method": "POST",

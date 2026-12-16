@@ -347,7 +347,7 @@ Every key the validator accepts, its block, whether it is required, and its defa
 | `base_url` | yes | — |  |
 | `target_schema` | yes | — |  |
 | `target_table` | yes | — |  |
-| `name` | — | `"<sans_nom>"` | identity in `log_runs` and `watermark` |
+| `name` | yes | — | identity in `log_runs` and `watermark` |
 | `params` | — | `{}` | fixed query params, sent on every call beside the pagination params |
 | `auth` | — | — |  |
 | `pagination` | — | — |  |

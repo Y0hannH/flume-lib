@@ -32,6 +32,7 @@ from flume_lib.urls_ import REDACTED, safe_url
 from flume_lib.validation import ConfigError, validate_config
 
 BASE = {
+    "name": "s",
     "base_url": "https://api.test/items",
     "target_schema": "bronze",
     "target_table": "items",

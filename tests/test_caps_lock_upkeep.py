@@ -49,6 +49,7 @@ from flume_lib.validation import ConfigError, validate_config
 from flume_lib.watermark import read_watermark, write_watermark
 
 BASE = {
+    "name": "s",
     "base_url": "https://api.test/items",
     "target_schema": "bronze",
     "target_table": "items",

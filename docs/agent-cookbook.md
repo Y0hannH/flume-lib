@@ -156,7 +156,7 @@ Do not guess 2 or 5: a wrong auth fails visibly, a wrong reload strategy silentl
 
 ### 4.2 Minimal config
 
-Three keys are required: `base_url`, `target_schema`, `target_table`. Everything else has a default.
+Four keys are required: `name`, `base_url`, `target_schema`, `target_table`. Everything else has a default.
 
 ```json config
 {
@@ -800,7 +800,7 @@ Every key the validator accepts, its block, whether it is required, and its defa
 | `base_url` | yes | — |  |
 | `target_schema` | yes | — |  |
 | `target_table` | yes | — |  |
-| `name` | — | `"<sans_nom>"` | identity in `log_runs` and `watermark` |
+| `name` | yes | — | identity in `log_runs` and `watermark` |
 | `params` | — | `{}` | fixed query params, sent on every call beside the pagination params |
 | `auth` | — | — |  |
 | `pagination` | — | — |  |
