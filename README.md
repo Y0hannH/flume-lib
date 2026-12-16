@@ -56,14 +56,14 @@ The first run loads everything; the next ones load only what changed. Every row 
 - **At-least-once, not exactly-once.** Data is written in batches; a run that fails midway leaves its earlier batches in the table. Rows carry their run id, and `replace_where` or `merge` make reruns safe.
 - **The configuration decides where credentials are sent.** Treat it like code. The library refuses literal secrets, plain `http://`, and next-page URLs that leave the API's host.
 - **Nested JSON is stored as text**, in one JSON column per nested field; it is not flattened.
-- **Version 0.x**: until 1.0, minor versions may contain breaking changes, always listed first in the [changelog](CHANGELOG.md).
+- **Version 0.x**: until 1.0, minor versions may contain breaking changes, always listed first in the [changelog](CHANGELOG.md). What 1.0 will guarantee is written down in [Stability](docs/stability.md).
 
 ## Requirements and installation
 
 A Microsoft Fabric **Python notebook** (non-Spark, Python 3.10–3.12) with a **schema-enabled lakehouse** as its default. The library is installed from wheels you upload to the lakehouse — nothing is downloaded when the notebook runs:
 
 ```text
-%pip install --no-index --find-links=/lakehouse/default/Files/libs flume-lib==0.23.0
+%pip install --no-index --find-links=/lakehouse/default/Files/libs flume-lib==0.24.0
 ```
 
 Details, the GitHub alternative and how to verify the upload: [docs/install.md](docs/install.md).
@@ -79,6 +79,7 @@ Details, the GitHub alternative and how to verify the upload: [docs/install.md](
 | Judge the security posture | [Security](docs/security.md) |
 | See complete runnable notebooks | [`examples/`](examples/) |
 | Work on the library or cut a release | [Development](docs/development.md) |
+| Know what can change between versions | [Stability](docs/stability.md) |
 | See what changed between versions | [Changelog](CHANGELOG.md) |
 
 All the technical documents are indexed in [docs/README.md](docs/README.md).

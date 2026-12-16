@@ -9,6 +9,7 @@ Technical documentation for [flume-lib](../README.md). Start from the document t
 | [configuration.md](configuration.md) | Reference | Every option of every block, with defaults, stop conditions and the reasoning behind each behaviour. |
 | [install.md](install.md) | Operators | Requirements, offline wheel install, GitHub install, OneLake specifics. |
 | [security.md](security.md) | Security reviewers | Threat model, supply chain, secrets, network, resource limits, how to report a vulnerability. |
+| [stability.md](stability.md) | Everyone | What is covered by semantic versioning from 1.0, and what is internal. |
 | [development.md](development.md) | Contributors | Checks to run, what CI does, release procedure. |
 | [`../examples/`](../examples/) | Everyone | Complete Fabric notebooks: every auth type, every pagination strategy, every write mode, date windows and merge, limits and proxy, the `run_source` parameters and the functions around it. |
 | [`../CHANGELOG.md`](../CHANGELOG.md) | Everyone | Version history, breaking changes first. |
