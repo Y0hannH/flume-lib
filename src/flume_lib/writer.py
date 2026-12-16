@@ -365,7 +365,7 @@ class _BatchWriter:
             self._target.lakehouse_tables_path,
             self._target.source_name,
             target,
-            schema=self._target.log_schema,
+            log_schema=self._target.log_schema,
             storage_options=self._storage_options,
         )
         self._written = target

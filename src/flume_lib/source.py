@@ -216,7 +216,7 @@ def _prepare_incremental(
     stored_watermark = read_watermark(
         target.lakehouse_tables_path,
         target.source_name,
-        schema=target.log_schema,
+        log_schema=target.log_schema,
         storage_options=target.storage_options,
     )
     progress.stored_watermark = stored_watermark

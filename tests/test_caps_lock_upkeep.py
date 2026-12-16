@@ -649,8 +649,8 @@ class TestCompactTechnicalTables:
 
     def test_a_custom_schema_is_honoured(self, tmp_path):
         for value in ("1", "2"):
-            write_watermark(str(tmp_path), "a", value, schema="ops")
+            write_watermark(str(tmp_path), "a", value, log_schema="ops")
             time.sleep(0.002)
-        report = compact_technical_tables(str(tmp_path), schema="ops")
+        report = compact_technical_tables(str(tmp_path), log_schema="ops")
         assert report["watermark"]["rows_pruned"] == 1
-        assert read_watermark(str(tmp_path), "a", schema="ops") == "2"
+        assert read_watermark(str(tmp_path), "a", log_schema="ops") == "2"

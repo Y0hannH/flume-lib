@@ -116,7 +116,7 @@ def run_source_windows(
     results: list[RunResult] = []
     for _ in range(max_iterations):
         stored = read_watermark(
-            tables, source_name, schema=log_schema, storage_options=storage_options
+            tables, source_name, log_schema=log_schema, storage_options=storage_options
         )
         origin = stored if stored is not None else initial_value
         if origin is None:

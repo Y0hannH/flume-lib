@@ -232,7 +232,7 @@ write_watermark(source_name=SOURCE, last_value="2026-01-01T00:00:00Z")
 reset_watermark(SOURCE)                                           # rows deleted: 1, 2…; 0 if none
 ```
 
-All three default to the table `run_source` uses: the same `lakehouse_tables_path` (`/lakehouse/default/Tables`, resolved to the OneLake ABFSS URI in Fabric — `resolve_lakehouse_tables_path` is exported if you need the resolved path yourself) and the same `log_schema` (`schema="flume"`). Pass `lakehouse_tables_path=`, `schema=` and `storage_options=` for any other lakehouse, as with `run_source`. `read_watermark` and `write_watermark` keep their historical positional order — path first — so call them by keyword when you rely on the defaults.
+All three default to the table `run_source` uses: the same `lakehouse_tables_path` (`/lakehouse/default/Tables`, resolved to the OneLake ABFSS URI in Fabric — `resolve_lakehouse_tables_path` is exported if you need the resolved path yourself) and the same `log_schema` (`log_schema="flume"`). Pass `lakehouse_tables_path=`, `log_schema=` and `storage_options=` for any other lakehouse, as with `run_source`. `read_watermark` and `write_watermark` keep their historical positional order — path first — so call them by keyword when you rely on the defaults.
 
 `reset_watermark` deletes **only the rows of `source_name`**, never the other sources', and tells you how many it removed. Appending is not a reset: as long as one row exists, `initial_value` is never read again.
 
