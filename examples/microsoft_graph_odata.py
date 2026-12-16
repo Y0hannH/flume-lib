@@ -11,7 +11,7 @@
 #
 # %pip install --no-index --find-links=/lakehouse/default/Files/libs flume-lib==0.24.0
 
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
 from flume_lib import run_source
 
@@ -141,13 +141,13 @@ GUEST_USERS = {
 
 def odata_timestamp(when: datetime) -> str:
     """OData v4 wants an unquoted ISO 8601 UTC literal: 2026-08-01T00:00:00Z."""
-    return when.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return when.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def signins_window(days: int = 1):
     """Sign-in logs over a sliding window. A day of overlap is deliberate: a
     scheduled run that fails on Sunday is covered by Monday's."""
-    since = odata_timestamp(datetime.now(timezone.utc) - timedelta(days=days))
+    since = odata_timestamp(datetime.now(UTC) - timedelta(days=days))
     return {
         **BASE,
         "name": "graph_signins",

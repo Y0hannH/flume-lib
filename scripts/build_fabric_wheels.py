@@ -9,7 +9,7 @@ au lieu d'entrer dans le lot. Avant, `pip download` résolvait les versions le j
 de la release — ce que PyPI servait à cet instant devenait ce que le client
 installait. Pour mettre le lockfile à jour :
 
-    uv pip compile pyproject.toml --universal --python-version 3.10 \\
+    uv pip compile pyproject.toml --universal --python-version 3.11 \\
         --generate-hashes --no-header -o requirements/runtime.txt     (--upgrade pour avancer)
 
 Le lot doit être construit **par l'interpréteur de la version visée**.

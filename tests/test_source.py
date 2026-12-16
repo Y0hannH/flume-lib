@@ -2,7 +2,7 @@
 Aucun appel réseau ni écriture Delta réels — requests.Session et les helpers
 Delta sont mockés."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from email.utils import format_datetime
 from unittest.mock import MagicMock
 
@@ -325,12 +325,12 @@ class TestRetryAfter:
         assert _parse_retry_after("30") == 30.0
 
     def test_parses_http_date(self):
-        future = datetime.now(timezone.utc) + timedelta(seconds=120)
+        future = datetime.now(UTC) + timedelta(seconds=120)
         delay = _parse_retry_after(format_datetime(future, usegmt=True))
         assert 100 <= delay <= 125
 
     def test_past_http_date_gives_zero(self):
-        past = datetime.now(timezone.utc) - timedelta(seconds=60)
+        past = datetime.now(UTC) - timedelta(seconds=60)
         assert _parse_retry_after(format_datetime(past, usegmt=True)) == 0.0
 
     def test_absent_or_garbage_gives_none(self):

@@ -69,7 +69,7 @@ from flume_lib import (
 
 ## 2. Fabric notebook facts
 
-- The notebook is a **Python notebook (non-Spark)**, kernel 3.10, 3.11 or 3.12, with a **schema-enabled lakehouse attached as default**. There is no `spark` session and none is needed.
+- The notebook is a **Python notebook (non-Spark)**, kernel 3.11 or 3.12, with a **schema-enabled lakehouse attached as default**. There is no `spark` session and none is needed.
 - **Install** from wheels uploaded to the lakehouse, with the version pinned (a notebook cell of its own, run before the imports):
 
   ```text

@@ -13,7 +13,7 @@ de watermark qui accumule un fichier par run.
 import io
 import threading
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 import requests
@@ -382,7 +382,7 @@ class TestRunLock:
 
         real = locks.active_runs
         calls = {"n": 0}
-        rival = {"run-rival": stamp(datetime.now(timezone.utc))}
+        rival = {"run-rival": stamp(datetime.now(UTC))}
 
         def fake(uri, source_name, storage_options=None, now=None):
             calls["n"] += 1
@@ -599,7 +599,7 @@ class TestCompactTechnicalTables:
         assert read_watermark(str(tmp_path), "o'brien") == "v2"
 
     def test_expired_lock_rows_go_but_live_ones_stay(self, tmp_path):
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         uri = f"{tmp_path}/flume/{LOCKS_TABLE}"
 
         def row(run_id, expires):

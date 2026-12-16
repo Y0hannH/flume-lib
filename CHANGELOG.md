@@ -11,8 +11,11 @@ The breaking changes wanted before 1.0, in one release. No change to how data is
 - **`name` is required on every source.** It was optional, and every source without one got the same identity: two unnamed incremental sources shared a watermark, so the second started from the first one's and could load nothing while its run ended `success`. A config without a `name`, or with one that is not a non-empty string, is now a `ConfigError` before any request is made.
 - **The `*_env_var` auth keys are removed** (`token_env_var`, `key_env_var`, `username_env_var`, `password_env_var`, `client_id_env_var`, `client_secret_env_var`, `consumer_key_env_var`, `consumer_secret_env_var`, `token_secret_env_var`). They duplicated the secret reference. A config that uses one is refused with the replacement: `"token_env_var": "MY_TOKEN"` becomes `"token": {"env_var": "MY_TOKEN"}`.
 - **The `schema` parameter of `read_watermark`, `write_watermark`, `reset_watermark` and `compact_technical_tables` is renamed `log_schema`**, the name `run_source` already used for the same thing. Positional calls are unaffected.
+- **Python 3.10 is no longer supported**; the library needs Python 3.11 or newer. 3.10 reached end of life in October 2026, and deltalake 1.7 dropped it. The release carries bundles for 3.11 and 3.12, both with deltalake 1.7.0. A notebook on a 3.10 kernel stays on 0.23.0.
 
 ### Upgrading from 0.23
+
+Check first that the notebook's kernel is Python 3.11 or 3.12. Then:
 
 1. **Give a `name` to every source that has none.** To find them: `SELECT DISTINCT target_table FROM flume.log_runs WHERE source_name = '<sans_nom>'`.
 2. **If one of them is incremental, seed its watermark before its first 0.24 run**, otherwise it starts again from `initial_value` (and, in append mode, loads its history a second time). Take the value from its own table — `SELECT MAX(<incremental.field>) FROM <target_schema>.<target_table>` — and store it under the new name:

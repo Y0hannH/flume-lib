@@ -28,7 +28,7 @@ Le verrou expire (`lock_ttl_seconds`) : un run mort ne le libère pas, et sans
 échéance il bloquerait la source pour toujours.
 """
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from flume_lib._delta import query_table, sql_quote, table_uri, write_records
 
@@ -46,7 +46,7 @@ def stamp(moment: datetime) -> str:
     """Horodatage UTC à largeur fixe : les comparer comme du texte (ce que fait
     SQL ici) revient à les comparer comme des instants. `isoformat` omet les
     microsecondes quand elles valent zéro, et rompt cet ordre."""
-    return moment.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f+00:00")
+    return moment.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%S.%f+00:00")
 
 
 def _row(source_name: str, run_id: str, state: str, now: datetime, ttl: float) -> dict:
@@ -65,7 +65,7 @@ def active_runs(uri: str, source_name: str, storage_options=None, now=None) -> d
     Une prise sans libération, et non expirée. La ligne `released` d'un run porte
     une échéance postérieure à la sienne : si la prise est visible dans
     l'intervalle, la libération l'est aussi."""
-    now = now or datetime.now(timezone.utc)
+    now = now or datetime.now(UTC)
     rows = query_table(
         uri,
         # source_name est cité par `sql_quote`, l'instant sort de `stamp` (format
@@ -123,7 +123,7 @@ class RunLock:
         write_records(
             self._uri,
             [_row(self._source_name, self._run_id, STATE_ACQUIRED,
-                  datetime.now(timezone.utc), self._ttl)],
+                  datetime.now(UTC), self._ttl)],
             storage_options=self._storage_options,
         )
         self.held = True
@@ -149,7 +149,7 @@ class RunLock:
         write_records(
             self._uri,
             [_row(self._source_name, self._run_id, STATE_RELEASED,
-                  datetime.now(timezone.utc), self._ttl)],
+                  datetime.now(UTC), self._ttl)],
             storage_options=self._storage_options,
         )
 

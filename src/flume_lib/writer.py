@@ -6,7 +6,7 @@ avec `checkpoint`, à la fin du run sinon. Ordre délibéré : les données, pui
 le watermark (at-least-once)."""
 
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from flume_lib._delta import (
     merge_records,
@@ -54,7 +54,7 @@ class EmptyResultError(Exception):
 
 
 def _utc_now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 @dataclass(frozen=True)

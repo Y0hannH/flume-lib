@@ -10,7 +10,7 @@ positionnel, ce qui interdit de donner un défaut au premier seul — d'où le
 contrôle explicite plus bas. Appeler par mots-clés : `read_watermark(
 source_name="s")`."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from flume_lib._delta import (
     DEFAULT_LAKEHOUSE_TABLES_PATH,
@@ -79,7 +79,7 @@ def write_watermark(
             {
                 "source_name": source_name,
                 "last_value": str(last_value),
-                "updated_ts": datetime.now(timezone.utc).isoformat(),
+                "updated_ts": datetime.now(UTC).isoformat(),
             }
         ],
         storage_options=storage_options,

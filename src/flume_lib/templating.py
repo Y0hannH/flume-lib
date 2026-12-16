@@ -13,7 +13,7 @@ un placeholder sans variable correspondante est une erreur — même logique que
 """
 
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from flume_lib._paths import MISSING, get_path
 
@@ -106,7 +106,7 @@ def _to_utc_iso(text: str, label: str) -> str:
     elif ":" not in offset:
         offset = f"{offset[:3]}:{offset[3:]}"
     stamp = f"{match.group('date')}T{match.group('time')}.{frac}{offset}"
-    moment = datetime.fromisoformat(stamp).astimezone(timezone.utc)
+    moment = datetime.fromisoformat(stamp).astimezone(UTC)
     return f"{moment:%Y-%m-%dT%H:%M:%S}.{moment.microsecond // 1000:03d}Z"
 
 
