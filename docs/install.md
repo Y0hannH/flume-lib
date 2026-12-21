@@ -61,6 +61,7 @@ Pin the **full commit SHA** of a release, never a tag: a tag can be moved by som
 
 | Version | SHA |
 |---|---|
+| v0.24.1 | `d0df5b12f0aae62fcc4a685c0d8ebedf920407fe` |
 | v0.24.0 | `dfb5c390f2fd35b8004d0ec8b667dc788b86b714` |
 | v0.23.0 | `b97c87726139b72cf0c40bc9ffeb83e8da879651` |
 | v0.22.0 | `9f8e7bb7e03f84537da68880923354240487046e` |
