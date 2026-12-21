@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. Versions follow [semantic versioning](https://semver.org/); until 1.0.0, minor versions may contain breaking changes — these are always listed first.
 
+## [0.24.1] — 2026-12-21
+
+Dependency refresh, no change to the library's code or behaviour.
+
+### Security
+
+- **urllib3 is updated from 2.8.0 to 2.8.1** in the pinned runtime set, and therefore in the offline bundles. 2.8.1 fixes four vulnerabilities: sensitive proxy headers disclosed through tunnels on redirects (CVE-2026-141412), memory exhaustion on multi-member gzip streams (CVE-2026-141413), a denial of service on chunked responses with negative chunk sizes (CVE-2026-141414), and an infinite loop on chunked Brotli streams with `brotlicffi` (CVE-2026-141415). The 0.24.0 bundles carry 2.8.0: replace them with the 0.24.1 ones.
+
 ## [0.24.0] — 2026-12-16
 
 The breaking changes wanted before 1.0, in one release. No change to how data is read or written: tables and watermarks written by 0.23 are used as they are.
